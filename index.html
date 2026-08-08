@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<title>没ネタ稲荷 ｜ 世に出せなかったコードのお焚き上げ</title>
+<meta name="description" content="リリースできなかったプロダクト、動かなくなったリポジトリ。未練だけをお焚き上げして手放し、焚上済証を受け取るサービス。入力内容は保存も送信もされません。">
+<meta name="theme-color" content="#0a0d13">
+
+<!-- 公開URL。GitHub Pages で公開する際は下記4行の USERNAME を自分のアカウント名に置換する。
+     リポジトリ名を otakiage 以外にした場合はパス部分もあわせて変更すること。 -->
+<link rel="canonical" href="https://xestaria-technology.github.io/otakiage/">
+<meta property="og:url" content="https://xestaria-technology.github.io/otakiage/">
+<meta property="og:image" content="https://xestaria-technology.github.io/otakiage/ogp.png">
+<meta name="twitter:image" content="https://xestaria-technology.github.io/otakiage/ogp.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="没ネタ稲荷">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="没ネタ稲荷 ｜ 世に出せなかったコードのお焚き上げ">
+<meta property="og:description" content="供養ではなく、祓い。未練だけをそっと燃やして灰にして、また作り始めるための場所です。焚上済証を発行します。">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="夜闇に浮かぶ朱色の鳥居と残り火。没ネタ稲荷 ── 世に出せなかったコードを、お焚き上げして手放そう。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="没ネタ稲荷 ｜ 世に出せなかったコードのお焚き上げ">
+<meta name="twitter:description" content="供養ではなく、祓い。未練だけをそっと燃やして灰にして、また作り始めるための場所です。">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%230a0d13'/%3E%3Cg stroke='%23e8a33d' stroke-linecap='round' fill='none'%3E%3Cpath d='M3,10 Q20,14.6 37,10' stroke-width='3.2'/%3E%3Cpath d='M11.5,13.5 L10,34.5' stroke-width='2.9'/%3E%3Cpath d='M28.5,13.5 L30,34.5' stroke-width='2.9'/%3E%3Cpath d='M8,22 H32' stroke-width='2.7'/%3E%3Cpath d='M20,14 V21' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night: #0a0d13;
+    --night-2: #10141d;
+    --paper: #ece4d3;
+    --paper-dim: #c9c0ac;
+    /* 依代・焚上済証に使う和紙と、その上に載る墨 */
+    --washi: #f2ead9;
+    --washi-2: #e4d9c2;
+    --ink: #2b241c;
+    --ink-dim: #6f6353;
+    --ink-line: rgba(43,36,28,0.22);
+    /* 和紙の繊維。依代と焚上済証で同じ紙を使う */
+    --washi-fiber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23f)' opacity='0.05'/%3E%3C/svg%3E");
+    --ember: #e8a33d;
+    --vermillion: #b8410f;
+    --vermillion-bright: #d84f16;
+    --cedar: #1c2a20;
+    --smoke: #7c828b;
+    --line: rgba(236,228,211,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--night);
+    color: var(--paper);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    position: relative;
+    -webkit-text-size-adjust: 100%;
+  }
+  .mincho{ font-family: 'Shippori Mincho', serif; }
+  /* 書体は2系統だけ。見出し・儀礼文は .mincho（Shippori Mincho）、
+     それ以外は body 既定の Noto Sans JP */
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    html{ scroll-behavior: auto !important; }
+  }
+
+  /* キーボード操作時のフォーカス可視化 */
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline: 2px solid var(--ember); outline-offset: 3px;
+  }
+
+  /* ---------- ambient canvas ---------- */
+  #ember-field{
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none; opacity: 0.55;
+  }
+
+  .wrap{ position: relative; z-index: 1; }
+
+  /* ---------- nav ---------- */
+  nav{
+    display:flex; align-items:center; justify-content:space-between; gap: 12px;
+    padding: 22px 6vw; position: relative; z-index: 5;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; min-width: 0; }
+  .brand-mark{ width:26px; height:26px; flex: none; }
+  .brand-text{ font-size: 15px; letter-spacing: 0.12em; color: var(--paper-dim); }
+  .brand-text b{ color: var(--paper); font-weight:500; }
+  nav a.ghost{
+    color: var(--paper-dim); text-decoration:none; font-size: 13px;
+    border: 1px solid var(--line); padding: 10px 16px; border-radius: 2px;
+    letter-spacing: 0.05em; transition: all .25s ease; white-space: nowrap; flex: none;
+    /* タップ領域の確保 */
+    display: inline-flex; align-items: center; min-height: 44px;
+  }
+  nav a.ghost:hover{ color: var(--paper); border-color: var(--ember); }
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height: 88vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding: 40px 6vw 80px; position: relative;
+  }
+  @supports (min-height: 88svh){ .hero{ min-height: 88svh; } }
+  .torii{ width: 180px; height: auto; margin-bottom: 36px; opacity: 0.92; filter: drop-shadow(0 0 24px rgba(216,79,22,0.25)); }
+  .eyebrow{
+    font-size: 12.5px; letter-spacing: 0.35em; color: var(--ember);
+    text-transform: uppercase; margin-bottom: 22px; font-weight: 500;
+  }
+  h1{
+    font-size: clamp(2rem, 5.5vw, 4.4rem);
+    line-height: 1.35; font-weight: 600; margin: 0 0 28px;
+    max-width: 16em;
+  }
+  h1 .accent{ color: var(--vermillion-bright); }
+  .lede{
+    /* 2行目（最長の行）が広い画面では折り返さずに収まる幅にしてある */
+    max-width: 680px; font-size: 16px; line-height: 2; color: var(--paper-dim);
+    font-weight: 300; margin: 0 0 44px;
+  }
+  .cta-row{ display:flex; gap: 16px; flex-wrap: wrap; justify-content:center; }
+  .btn{
+    font-family: 'Shippori Mincho', serif; font-size: 15px; letter-spacing: 0.08em;
+    padding: 15px 34px; border-radius: 2px; cursor:pointer; border:none;
+    transition: all .3s ease; text-decoration:none;
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    min-height: 48px; /* タップターゲットの確保 */
+  }
+  .btn-primary{
+    background: linear-gradient(180deg, var(--vermillion-bright), var(--vermillion));
+    color: var(--paper); box-shadow: 0 8px 30px rgba(216,79,22,0.28);
+  }
+  .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 12px 34px rgba(216,79,22,0.4); }
+  .btn-outline{
+    background: transparent; border: 1px solid var(--line); color: var(--paper-dim);
+  }
+  .btn-outline:hover{ color: var(--paper); border-color: var(--paper-dim); }
+
+  .scroll-hint{
+    margin-top: 70px; font-size: 12px; letter-spacing: 0.2em; color: var(--smoke);
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+  }
+  .scroll-hint .line{ width:1px; height:40px; background: linear-gradient(var(--smoke), transparent); animation: pulse-line 2.4s ease-in-out infinite; }
+  @keyframes pulse-line{ 0%,100%{opacity:.3;} 50%{opacity:1;} }
+
+  /* ---------- section shell ---------- */
+  section{ padding: 120px 6vw; position: relative; }
+  /* 見出しは折り返させたくないので広めに取り、本文だけ読みやすい幅に絞る */
+  .section-head{ text-align:center; max-width: 740px; margin: 0 auto 60px; }
+  .section-head p{ max-width: 620px; margin-left:auto; margin-right:auto; }
+  .section-head .eyebrow{ margin-bottom: 16px; }
+  /* 節の名。神札の額のように、朱の短い線で漢字を挟む */
+  .eyebrow-jp{
+    display:inline-flex; align-items:center; gap: 16px;
+    font-family:'Shippori Mincho', serif; font-weight: 500;
+    font-size: 13.5px; letter-spacing: 0.4em; color: var(--ember);
+    margin-bottom: 20px; padding-left: 0.4em;
+  }
+  .eyebrow-jp::before, .eyebrow-jp::after{ content:''; display:block; width: 36px; height:1px; }
+  .eyebrow-jp::before{ background: linear-gradient(90deg, transparent, var(--vermillion-bright)); }
+  .eyebrow-jp::after{ background: linear-gradient(90deg, var(--vermillion-bright), transparent); }
+  .section-head h2{ font-family:'Shippori Mincho', serif; font-size: clamp(1.5rem,3vw,2.4rem); font-weight:600; margin: 0 0 18px; line-height: 1.5; }
+  .section-head p{ color: var(--paper-dim); line-height: 1.9; font-size: 15px; font-weight:300; }
+
+  /* ---------- altar / ritual ----------
+     依代（よりしろ）。夜に一枚の和紙が浮かび、そこへ直接書き込む。
+     焚き上げるとこの紙が焦げて消え、同じ紙が焚上済証として返る。 */
+  .altar{
+    max-width: 600px; margin: 0 auto; position: relative;
+    background:
+      var(--washi-fiber),
+      linear-gradient(178deg, var(--washi), var(--washi-2));
+    color: var(--ink);
+    border: none; border-radius: 1px;
+    padding: 56px 52px 48px;
+    box-shadow:
+      0 42px 90px rgba(0,0,0,0.62),
+      0 4px 18px rgba(0,0,0,0.4);
+  }
+  /* 紙の縁のわずかな陰り。刷った紙のふちの厚みを出す */
+  .altar::before{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.6),
+      inset 0 -14px 22px -14px rgba(90,68,40,0.28),
+      inset 0 14px 22px -14px rgba(90,68,40,0.16);
+  }
+  /* 紙の上端に朱の一本線。神札の意匠 */
+  .altar::after{
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--vermillion), var(--vermillion-bright) 50%, var(--vermillion));
+    opacity: 0.9;
+  }
+  .altar > *{ position: relative; z-index: 1; }
+
+  .field{ margin-bottom: 30px; text-align:left; }
+  .field label{
+    display:block; font-family:'Shippori Mincho', serif;
+    font-size: 13.5px; letter-spacing: 0.16em; color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .field input, .field textarea{
+    width: 100%; background: transparent; border: none;
+    border-bottom: 1px solid var(--ink-line);
+    color: var(--ink); font-family:'Noto Sans JP', sans-serif; font-weight: 400;
+    /* 16px 未満だと iOS Safari がフォーカス時に自動ズームするため下げない */
+    font-size: 16px;
+    padding: 9px 2px; border-radius: 0; resize: vertical; outline:none;
+    transition: border-color .2s ease;
+  }
+  .field input::placeholder, .field textarea::placeholder{ color: #a2977f; opacity: 1; }
+  .field input:focus, .field textarea:focus{ border-bottom-color: var(--vermillion); }
+  /* 未練の欄だけは便箋の罫線にして、書く行為そのものを促す。
+     background-attachment: local で、書き進めても罫線が行に追従する。
+     resize は殺す（紙の上にブラウザ標準のつまみが出るため） */
+  .field textarea{
+    min-height: 102px; line-height: 34px; padding: 0 2px; border-bottom: none;
+    resize: none; overflow-y: auto;
+    background: repeating-linear-gradient(
+      transparent, transparent 33px,
+      var(--ink-line) 33px, var(--ink-line) 34px);
+    background-attachment: local;
+  }
+  .field textarea:focus{
+    background: repeating-linear-gradient(
+      transparent, transparent 33px,
+      rgba(184,65,15,0.4) 33px, rgba(184,65,15,0.4) 34px);
+    background-attachment: local;
+  }
+  .field .hint{ margin-top: 8px; font-size: 11.5px; color: var(--ink-dim); letter-spacing: 0.04em; }
+  .altar .submit-row{ display:flex; justify-content:center; margin-top: 40px; }
+  /* 紙の上では、夜に浮かべたときの強い落ち影は不要 */
+  .altar .btn-primary{ box-shadow: 0 5px 16px rgba(120,40,8,0.26); }
+  .altar .btn-primary:hover{ box-shadow: 0 9px 22px rgba(120,40,8,0.36); }
+
+  /* 焚き上げ：紙が焦げて灰になる。
+     時間を延ばした分、前半で「じわじわ焦げていく」段階が見えるよう
+     キーフレームを 0/18/45/72/100 に割り直してある。
+     長さを変えるときは JS の PAPER_BURN_MS も合わせること */
+  /* sepia を強めると和紙のクリーム色が一度黄緑に振れる。尺を延ばすと
+     そこが見えてしまうので、hue-rotate で橙〜褐色側へ寄せながら暗くする */
+  @keyframes paper-burn{
+    /* opacity は終盤まで落とさない。中盤で薄くすると「焦げる」ではなく
+       「消えていく」に見えてしまう。焦げは色（filter）で見せる */
+    0%   { opacity:1;    filter:none; transform:none; }
+    18%  { opacity:1;    filter: sepia(0.4) brightness(0.95) saturate(1.1) hue-rotate(-6deg); }
+    45%  { opacity:0.98; filter: sepia(0.85) brightness(0.76) saturate(1.5) hue-rotate(-14deg); transform: translateY(-2px); }
+    72%  { opacity:0.85; filter: sepia(1) brightness(0.48) saturate(2.4) hue-rotate(-18deg); transform: translateY(-7px) scale(0.993); }
+    100% { opacity:0;    filter: sepia(1) brightness(0.2) saturate(3) hue-rotate(-20deg); transform: translateY(-20px) scale(0.984); }
+  }
+  .altar.is-burning{ animation: paper-burn 2000ms ease-in forwards; pointer-events:none; }
+  /* 下から立ち上る焦げ目 */
+  .altar.is-burning::after{
+    top:auto; bottom:0; height:0;
+    background: linear-gradient(0deg,
+      rgba(20,10,4,0.92) 0%, rgba(184,65,15,0.85) 42%, rgba(232,163,61,0.7) 68%, transparent 100%);
+    animation: char-rise 2000ms ease-in forwards;
+    opacity: 1;
+  }
+  @keyframes char-rise{ from{ height:0; } to{ height:118%; } }
+
+  /* burn stage overlay */
+  #burn-stage{
+    position: fixed; inset:0; z-index: 50; display:none;
+    align-items:center; justify-content:center; background: rgba(5,6,9,0.88);
+    backdrop-filter: blur(2px);
+  }
+  #burn-canvas{ position:absolute; inset:0; width:100%; height:100%; }
+  .burn-text{
+    position: relative; z-index: 2; font-family:'Shippori Mincho', serif;
+    font-size: clamp(1.15rem, 3vw, 2rem); text-align:center; color: var(--paper);
+    max-width: 82vw; opacity: 1; line-height: 1.7;
+  }
+  .burn-sub{
+    position:relative; z-index:2; text-align:center; margin-top: 18px;
+    font-size: 13px; letter-spacing: 0.15em; color: var(--ember);
+  }
+
+  /* certificate */
+  #certificate-wrap{ display:none; max-width: 620px; margin: 60px auto 0; }
+  /* 焚上済証。依代と同じ紙で刷る（焼けた紙が証として返る、というつながり） */
+  .certificate{
+    background:
+      var(--washi-fiber),
+      linear-gradient(178deg, var(--washi), var(--washi-2));
+    color: var(--ink); border-radius: 1px; padding: 52px 48px 44px;
+    position: relative;
+    box-shadow: 0 42px 90px rgba(0,0,0,0.62), 0 4px 18px rgba(0,0,0,0.4);
+    border: none;
+  }
+  .certificate::before{
+    content:''; position:absolute; inset: 10px; border: 1px solid rgba(184,65,15,0.35); pointer-events:none;
+  }
+  .cert-top{ text-align:center; margin-bottom: 30px; }
+  .cert-shrine{ font-family:'Shippori Mincho', serif; font-size: 13px; letter-spacing: 0.3em; color: var(--vermillion); margin-bottom: 10px; }
+  .cert-title{ font-family:'Shippori Mincho', serif; font-size: clamp(24px, 6vw, 30px); font-weight: 800; letter-spacing: 0.15em; }
+  .cert-body{ font-size: 14.5px; line-height: 2.1; }
+  .cert-row{ display:flex; justify-content:space-between; border-bottom: 1px dashed rgba(42,33,25,0.25); padding: 10px 0; gap: 20px; }
+  .cert-row .k{ color: #7a6b52; font-size: 12.5px; letter-spacing: 0.08em; white-space:nowrap; flex: none; }
+  /* 長い入力でも枠外へはみ出させない */
+  .cert-row .v{ text-align:right; font-weight: 500; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+  .cert-norito{
+    margin-top: 26px; padding: 20px 22px; background: rgba(184,65,15,0.06);
+    border-left: 2px solid var(--vermillion); font-family:'Shippori Mincho', serif;
+    font-size: 14.5px; line-height: 2; font-style: normal;
+  }
+  .cert-bottom{ display:flex; align-items:flex-end; justify-content:space-between; margin-top: 34px; gap: 16px; }
+  .cert-id{ font-size: 11px; color: #9a8b6e; letter-spacing: 0.06em; }
+  .cert-disclaimer{ margin-top: 6px; font-size: 10px; color: #a89778; letter-spacing: 0.02em; line-height: 1.7; }
+  .hanko{
+    width: 66px; height: 66px; border-radius: 4px; border: 2.5px solid var(--vermillion);
+    color: var(--vermillion); display:flex; align-items:center; justify-content:center;
+    font-family:'Shippori Mincho', serif; font-size: 12px; letter-spacing: 0.05em;
+    transform: rotate(-6deg); writing-mode: vertical-rl; opacity: 0.88;
+    box-shadow: 0 0 0 1px rgba(184,65,15,0.15) inset; flex: none;
+  }
+  .cert-actions{ display:flex; gap: 14px; justify-content:center; margin-top: 34px; flex-wrap:wrap; }
+
+  /* ---------- ema wall ---------- */
+  .ema-grid{
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 18px; max-width: 1000px; margin: 0 auto;
+  }
+  .ema{
+    background: linear-gradient(180deg, #2a2016, #1d150e);
+    border: 1px solid rgba(232,163,61,0.18);
+    padding: 22px 18px 26px; text-align:center; position:relative;
+    clip-path: polygon(0 0, 100% 0, 100% 82%, 50% 100%, 0 82%);
+    transition: transform .3s ease;
+  }
+  .ema:hover{ transform: translateY(-4px); }
+  .ema .proj{ font-family:'Shippori Mincho', serif; font-size: 15px; margin-bottom: 10px; color: var(--paper); }
+  .ema .note{ font-size: 12px; color: var(--paper-dim); line-height: 1.7; min-height: 34px; }
+  .ema .date{ margin-top: 14px; font-size: 10.5px; color: var(--smoke); letter-spacing: 0.08em; }
+
+  /* ---------- how it works ---------- */
+  .steps{ max-width: 760px; margin: 0 auto; display:flex; flex-direction:column; gap: 0; }
+  .step{ display:flex; gap: 26px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+  .step:last-child{ border-bottom:none; }
+  .step-mark{ font-family:'Shippori Mincho', serif; font-size: 13px; color: var(--ember); min-width: 56px; letter-spacing:0.05em; flex: none; }
+  .step-body h3{ font-family:'Shippori Mincho', serif; font-weight:600; font-size: 17px; margin: 0 0 8px; }
+  .step-body p{ color: var(--paper-dim); font-size: 14px; line-height: 1.85; margin:0; max-width: 480px; }
+
+  /* ---------- footer ---------- */
+  footer{
+    padding: 60px 6vw 50px; text-align:center; border-top: 1px solid var(--line);
+    color: var(--smoke); font-size: 12.5px; line-height: 2.2;
+  }
+  footer .foot-title{ color: var(--paper-dim); font-family:'Shippori Mincho', serif; font-size: 14px; margin-bottom: 10px; }
+  .foot-note{
+    max-width: 620px; margin: 26px auto 0; padding-top: 22px; border-top: 1px solid var(--line);
+    font-size: 11.5px; line-height: 2; color: #6a7079;
+  }
+  .foot-note b{ color: var(--paper-dim); font-weight: 500; }
+
+  ::selection{ background: var(--vermillion); color: var(--paper); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 860px){
+    section{ padding: 88px 6vw; }
+    .section-head{ margin-bottom: 44px; }
+  }
+
+  @media (max-width: 640px){
+    nav{ padding: 18px 5vw; }
+    .brand{ gap: 9px; }
+    .brand-mark{ width: 22px; height: 22px; }
+    .brand-text{ font-size: 12.5px; letter-spacing: 0.06em; }
+    nav a.ghost{ font-size: 12px; padding: 9px 12px; }
+
+    .hero{ padding: 24px 5vw 60px; min-height: auto; }
+    .torii{ width: 132px; margin-bottom: 26px; }
+    .eyebrow{ font-size: 10.5px; letter-spacing: 0.24em; margin-bottom: 18px; }
+    /* 「世に出せなかったコードに、」が1行に収まる大きさに抑える */
+    h1{ font-size: clamp(1.28rem, 6.3vw, 2rem); margin-bottom: 22px; }
+    .lede{ font-size: 14.5px; line-height: 1.95; margin-bottom: 34px; }
+    .cta-row{ gap: 12px; width: 100%; }
+    .cta-row .btn{ flex: 1 1 auto; min-width: 0; padding: 15px 20px; font-size: 14px; }
+    .scroll-hint{ margin-top: 46px; }
+
+    section{ padding: 72px 5vw; }
+    .section-head p{ font-size: 14px; }
+
+    .altar{ padding: 38px 26px 34px; }
+    .field{ margin-bottom: 26px; }
+    .altar .submit-row{ margin-top: 32px; }
+    .altar .submit-row .btn{ width: 100%; }
+
+    #certificate-wrap{ margin-top: 40px; }
+    .certificate{ padding: 34px 22px 30px; }
+    .certificate::before{ inset: 7px; }
+    .cert-shrine{ font-size: 11px; letter-spacing: 0.2em; }
+    .cert-body{ font-size: 14px; line-height: 1.95; }
+    /* 縦積みにして、長い未練でも読める形にする */
+    .cert-row{ flex-direction: column; gap: 2px; padding: 12px 0; }
+    .cert-row .v{ text-align: left; }
+    .cert-norito{ padding: 16px 16px; font-size: 13.5px; line-height: 1.95; }
+    .cert-bottom{ margin-top: 26px; }
+    .hanko{ width: 56px; height: 56px; font-size: 11px; }
+    .cert-actions{ margin-top: 26px; gap: 10px; }
+    .cert-actions .btn{ flex: 1 1 auto; padding: 15px 18px; font-size: 14px; }
+
+    .ema-grid{ grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .ema{ padding: 18px 12px 22px; }
+    .ema .proj{ font-size: 13.5px; }
+    .ema .note{ font-size: 11.5px; }
+
+    .step{ flex-direction: column; gap: 8px; padding: 22px 0; }
+    .step-mark{ min-width: 0; }
+
+    footer{ padding: 48px 5vw 44px; }
+  }
+
+  @media (max-width: 380px){
+    .cta-row{ flex-direction: column; }
+    .ema-grid{ grid-template-columns: 1fr; }
+    /* ブランド表記が2行に折れるのを防ぐ */
+    .brand-suffix{ display: none; }
+    /* 入力欄のラベルが2行に折れるのを防ぐ。字送りだけ詰めて字面は変えない */
+    .field label{ font-size: 13px; letter-spacing: 0.06em; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="ember-field" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <nav>
+    <div class="brand">
+      <!-- ヒーローの鳥居を線画に落とした簡略版。26px 角で潰れないよう、
+           島木は省いて笠木の反り・柱の転び・貫・額束の4要素だけで構成する。 -->
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" role="img" aria-label="鳥居">
+        <g stroke="#e8a33d" stroke-linecap="round">
+          <path d="M3,10 Q20,14.6 37,10" stroke-width="2.8"/>
+          <path d="M11.5,13.5 L10,34.5" stroke-width="2.5"/>
+          <path d="M28.5,13.5 L30,34.5" stroke-width="2.5"/>
+          <path d="M8,22 H32" stroke-width="2.3"/>
+          <path d="M20,14 V21" stroke-width="1.9"/>
+        </g>
+      </svg>
+      <div class="brand-text"><b>没ネタ稲荷</b><span class="brand-suffix"> ｜ お焚き上げ</span></div>
+    </div>
+    <a class="ghost" href="#altar">焚き上げ台へ</a>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <!-- 明神鳥居。稲荷鳥居の特徴である台輪を柱の上端に載せている。
+         部材の重なり順（貫 → 柱 → 台輪 → 額束 → 島木 → 笠木）が実物の見え方に対応する。 -->
+    <svg class="torii" viewBox="0 0 200 150" fill="none" role="img" aria-label="朱色の鳥居">
+      <!-- 貫（ぬき）：柱を貫いて両側へ少し出る -->
+      <rect x="38" y="56" width="124" height="9" fill="#a63a0c"/>
+      <!-- 柱：上がわずかに内へ傾く（転び） -->
+      <path d="M47.5,33 L56.5,33 L53.5,146 L42.5,146 Z" fill="#b8410f"/>
+      <path d="M143.5,33 L152.5,33 L157.5,146 L146.5,146 Z" fill="#b8410f"/>
+      <!-- 台輪（だいわ） -->
+      <rect x="41" y="31.5" width="22" height="5" rx="1" fill="#c04510"/>
+      <rect x="137" y="31.5" width="22" height="5" rx="1" fill="#c04510"/>
+      <!-- 額束（がくづか）：島木と貫のあいだだけの短い縦材 -->
+      <rect x="96" y="34" width="8" height="23" fill="#8a3208"/>
+      <!-- 島木（しまぎ） -->
+      <path d="M22,21.6 Q100,32.4 178,21.6 L178,30 Q100,40.8 22,30 Z" fill="#c04510"/>
+      <!-- 笠木（かさぎ）：両端が反り上がる、最も長い部材 -->
+      <path d="M12,12 Q100,24 188,12 L188,21 Q100,33 12,21 Z" fill="#d84f16"/>
+    </svg>
+    <div class="eyebrow">OTAKIAGE FOR UNSHIPPED IDEAS</div>
+    <h1 class="mincho">世に出せなかったコードを、<br><span class="accent">お焚き上げ</span>して手放そう。</h1>
+    <p class="lede">供養ではなく、祓い。<br>
+      リリースできなかったプロダクト、動かなくなったリポジトリ、二度と開かないフォルダ&nbsp;──<br>
+      未練だけをそっと燃やして、灰にして、また作り始めるための場所です。</p>
+    <div class="cta-row">
+      <a href="#altar" class="btn btn-primary">焚き上げ台へ進む</a>
+      <a href="#how" class="btn btn-outline">作法を読む</a>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><div class="line"></div>SCROLL</div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="section-head">
+      <div class="eyebrow-jp">作法</div>
+      <h2>本来のお焚き上げにならい、<br>三つの所作で行います</h2>
+      <p>神社での正式なお焚き上げは「祓い」の儀式です。モノそのものを弔うのではなく、そこに宿った未練や執着を移し、火によって断ち切ります。このサービスも同じ順序で進みます。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-mark mincho">其の一</div>
+        <div class="step-body">
+          <h3>依代（よりしろ）を立てる</h3>
+          <p>プロジェクト名と、手放したい未練をひとこと書きます。これが本来の「人形（ひとがた）」の代わりです。飾らず、正直に書くほど効果があります。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-mark mincho">其の二</div>
+        <div class="step-body">
+          <h3>焚き上げる</h3>
+          <p>文字は炎に包まれ、灰となって夜へ立ち上ります。データは保存されず、この場限りで完結します。戻すことはできません。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-mark mincho">其の三</div>
+        <div class="step-body">
+          <h3>証を受け取る</h3>
+          <p>焚上済証が発行されます。初穂料は不要です。代わりに、次に作るものへ取りかかってください。それが何よりの奉納です。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALTAR -->
+  <section id="altar">
+    <div class="section-head">
+      <div class="eyebrow-jp">焚き上げ台</div>
+      <h2>ここに、未練を置いていきなさい</h2>
+      <p>入力した内容はどこにも送信・保存されません。この画面を閉じれば、本当にすべて消えます。</p>
+    </div>
+
+    <div class="altar" id="altar-form">
+      <div class="field">
+        <label for="proj-name">品目（プロジェクト名）</label>
+        <input type="text" id="proj-name" placeholder="例）朝活を可視化するSaaS" maxlength="60" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="proj-note">未練・後悔・言い訳（一言でよい）</label>
+        <textarea id="proj-note" placeholder="例）需要調査をせず設計から始めた。誰も欲しがらなかった。" maxlength="160"></textarea>
+      </div>
+      <div class="field">
+        <label for="proj-lesson">せめて持ち帰るもの（学び・任意）</label>
+        <input type="text" id="proj-lesson" placeholder="例）先にLPで反応を見る" maxlength="80" autocomplete="off">
+      </div>
+      <p class="hint" style="margin:0 0 4px; font-size:11.5px; color:var(--smoke); line-height:1.9;">
+        ※ 空欄のままでも焚き上げられます。実在の個人が特定できる内容は書かないでください。
+      </p>
+      <div class="submit-row">
+        <button type="button" class="btn btn-primary mincho" id="burn-btn">この場で焚き上げる</button>
+      </div>
+    </div>
+
+    <div id="certificate-wrap">
+      <div class="certificate" id="certificate">
+        <div class="cert-top">
+          <!-- 「神社」＝施設名ではなく「大明神」＝神号にしてある。
+               実在の施設と紛れにくく、神札の定型（正一位稲荷大明神）にも沿う。 -->
+          <div class="cert-shrine">没 ネ タ 稲 荷 大 明 神</div>
+          <div class="cert-title">焚 上 済 証</div>
+        </div>
+        <div class="cert-body">
+          <div class="cert-row"><div class="k">品目</div><div class="v" id="c-name">—</div></div>
+          <div class="cert-row"><div class="k">未練の内容</div><div class="v" id="c-note">—</div></div>
+          <div class="cert-row"><div class="k">持ち帰り事項</div><div class="v" id="c-lesson">—</div></div>
+          <div class="cert-row"><div class="k">焚上日</div><div class="v" id="c-date">—</div></div>
+          <div class="cert-norito" id="c-norito">…</div>
+        </div>
+        <div class="cert-bottom">
+          <div>
+            <div class="cert-id" id="c-id">受付番号 ―</div>
+            <div class="cert-disclaimer">本証はコンセプトサービスが発行する記念証です。<br>宗教施設・神社仏閣とは関係ありません。</div>
+          </div>
+          <div class="hanko" role="img" aria-label="祓済の朱印">祓済</div>
+        </div>
+      </div>
+      <div class="cert-actions">
+        <button type="button" class="btn btn-outline mincho" id="reset-btn">もう一度</button>
+        <a class="btn btn-primary mincho" id="share-btn" href="#" target="_blank" rel="noopener">Xで報告する</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- EMA WALL -->
+  <section id="ema">
+    <div class="section-head">
+      <div class="eyebrow-jp">奉納の記録</div>
+      <h2>今日も、どこかで誰かが手放している</h2>
+      <p>実際のサービスでは、ここに匿名化された奉納の記録が並びます。以下はプロトタイプ用のサンプルです。</p>
+    </div>
+    <div class="ema-grid" id="ema-grid"></div>
+  </section>
+
+  <footer>
+    <div class="foot-title mincho">初穂料は無料です</div>
+    その代わりに、次に作るものへ手を動かしてください。<br>
+    もしくは、供養されたどこかの誰かのリポジトリに ⭐ を供えてあげてください。
+
+    <div class="foot-note">
+      <b>本サービスについて</b><br>
+      没ネタ稲荷は、個人開発の区切りをつけるための<b>ネタ・コンセプトサービス</b>です。実在の神社仏閣・宗教法人とは一切関係がなく、宗教行為・祈祷・供養の代行を行うものではありません。発行される「焚上済証」に法的・宗教的な効力はありません。<br>
+      入力内容はブラウザの中だけで処理され、サーバーへの送信も保存も行いません（ページを閉じると消えます）。<br>
+      「奉納の記録」は現在サンプル表示であり、実際の投稿ではありません。
+    </div>
+  </footer>
+</div>
+
+<!-- BURN OVERLAY -->
+<div id="burn-stage" role="dialog" aria-modal="true" aria-labelledby="burn-text-el">
+  <canvas id="burn-canvas" aria-hidden="true"></canvas>
+  <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center;">
+    <div class="burn-text mincho" id="burn-text-el" aria-live="polite">焚き上げております…</div>
+    <div class="burn-sub" id="burn-sub-el">しばらくそのままでお待ちください</div>
+  </div>
+</div>
+
+<script>
+/* 公開URL。<link rel="canonical"> から読み、シェア文言に使う。
+   HTML側のURLを差し替えれば、こちらは自動的に追従する。 */
+const SITE_URL = (function(){
+  const el = document.querySelector('link[rel="canonical"]');
+  if(!el) return '';
+  /* アカウント名のプレースホルダ。文字列をそのまま書くと、URLを一括置換した際に
+     この判定自体が書き換わってしまうため、連結して持つ。 */
+  const PLACEHOLDER = 'USER' + 'NAME';
+  /* el.href はブラウザが正規化してホスト名を小文字にするので（→ username）、
+     プレースホルダ判定は必ず生の属性値に対して行う。 */
+  const raw = el.getAttribute('href') || '';
+  if(!raw || raw.indexOf(PLACEHOLDER) !== -1) return '';
+  return el.href;
+})();
+
+if(!SITE_URL){
+  /* URLを載せないとリンクカードは出ない。原因が分かるよう開発時に知らせる。 */
+  console.warn(
+    '[没ネタ稲荷] 公開URLが未設定のため、シェア文にURLを含めません（Xのリンクカードも表示されません）。\n' +
+    'index.html 冒頭の canonical / og:url / og:image / twitter:image を実際の公開URLに置き換えてください。\n' +
+    'なお localhost や file:// はSNSのクローラーから到達できないため、カードの確認は公開後にのみ可能です。'
+  );
+}
+
+/* モーション設定。ユーザーが「視差効果を減らす」を有効にしている場合は演出を抑制する。 */
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reduceMotion = motionQuery.matches;
+
+/* ---------------- ambient ember field ---------------- */
+(function(){
+  const canvas = document.getElementById('ember-field');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles = [], rafId = null;
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function spawn(){
+    particles.push({
+      x: Math.random() * w,
+      y: h + 10,
+      r: 0.6 + Math.random() * 1.8,
+      speed: 0.25 + Math.random() * 0.6,
+      drift: (Math.random() - 0.5) * 0.4,
+      life: 0,
+      maxLife: 300 + Math.random() * 300,
+      hue: 25 + Math.random() * 20,
+      flicker: Math.random() * Math.PI * 2
+    });
+  }
+  for(let i=0;i<40;i++){ spawn(); particles[particles.length-1].y = Math.random()*h; }
+
+  function paint(){
+    ctx.clearRect(0,0,w,h);
+    for(let i = particles.length - 1; i >= 0; i--){
+      const p = particles[i];
+      const lifeRatio = p.life / p.maxLife;
+      const alpha = lifeRatio < 0.15 ? lifeRatio / 0.15 : (1 - (lifeRatio - 0.15)/0.85);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `hsla(${p.hue}, 85%, 60%, ${Math.max(0,alpha*0.75)})`;
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = `hsla(${p.hue}, 90%, 55%, 0.8)`;
+      ctx.fill();
+    }
+  }
+
+  function tick(){
+    if(particles.length < 70 && Math.random() < 0.4) spawn();
+    for(let i = particles.length - 1; i >= 0; i--){
+      const p = particles[i];
+      p.y -= p.speed;
+      p.x += p.drift + Math.sin(p.flicker) * 0.15;
+      p.flicker += 0.05;
+      p.life++;
+      if(p.life > p.maxLife || p.y < -10){ particles.splice(i,1); }
+    }
+    paint();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  /* reduced-motion 時は動かさず、残り火を一度だけ静止画として描く */
+  function applyMotionMode(){
+    if(rafId !== null){ cancelAnimationFrame(rafId); rafId = null; }
+    if(reduceMotion){
+      // 画面全体に散らした静止状態にする
+      particles.forEach(p => { p.y = Math.random()*h; p.life = p.maxLife * 0.4; });
+      paint();
+    } else {
+      tick();
+    }
+  }
+  applyMotionMode();
+
+  window.addEventListener('resize', () => { if(reduceMotion) paint(); });
+  motionQuery.addEventListener('change', e => { reduceMotion = e.matches; applyMotionMode(); });
+})();
+
+/* ---------------- ema wall sample data ---------------- */
+(function(){
+  const samples = [
+    { proj: "深夜の温度管理bot", note: "毎日通知が来るだけで誰も見なかった", date: "2026.03" },
+    { proj: "自作RSSリーダー", note: "既にいいものが5つあると後で気づいた", date: "2026.01" },
+    { proj: "献立提案LINE Bot", note: "冷蔵庫の中身を打つのが面倒すぎた", date: "2025.11" },
+    { proj: "習慣化ヒートマップ", note: "自分しか使わないダッシュボード", date: "2025.09" },
+    { proj: "縦書きMarkdownエディタ", note: "ニッチすぎて需要調査で心が折れた", date: "2025.07" },
+    { proj: "名刺OCR＋人脈管理", note: "精度を上げる前に飽きた", date: "2025.05" },
+  ];
+  const grid = document.getElementById('ema-grid');
+  const frag = document.createDocumentFragment();
+  samples.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'ema';
+    /* 将来ここを実データ化する際に備え、文字列は textContent 経由でのみ流し込む */
+    const proj = document.createElement('div');
+    proj.className = 'proj mincho';
+    proj.textContent = s.proj;
+    const note = document.createElement('div');
+    note.className = 'note';
+    note.textContent = s.note;
+    const date = document.createElement('div');
+    date.className = 'date';
+    date.textContent = s.date + ' 焚上';
+    card.append(proj, note, date);
+    frag.appendChild(card);
+  });
+  grid.appendChild(frag);
+})();
+
+/* ---------------- burn ritual ---------------- */
+(function(){
+  const burnBtn = document.getElementById('burn-btn');
+  const resetBtn = document.getElementById('reset-btn');
+  const altarForm = document.getElementById('altar-form');
+  const certWrap = document.getElementById('certificate-wrap');
+  const stage = document.getElementById('burn-stage');
+  const burnCanvas = document.getElementById('burn-canvas');
+  const bctx = burnCanvas.getContext('2d');
+
+  const noritoLines = [
+    "かけまくもかしこき　開発の大神よ。この者、夜を徹して書きしコードあれど、世に出づることなく眠れり。",
+    "ここに集いし未練の数々、火の力をもちて祓い清め、灰となして風に還したまえ。",
+    "作りし喜び、悩みし夜、すべては次なる作へと繋がらん。今より心安く、また筆を執らしめたまえ。",
+    "つくりては壊し、壊しては学ぶ。この理を尊み、恐み恐みも白す。"
+  ];
+
+  function resizeBurn(){
+    burnCanvas.width = window.innerWidth;
+    burnCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeBurn);
+
+  function runBurnAnimation(duration, done){
+    resizeBurn();
+    const W = burnCanvas.width, H = burnCanvas.height;
+    const cx = W/2, cy = H*0.62;
+
+    /* requestAnimationFrame はタブが非表示になると止まる。演出の途中で
+       別タブに移られても証明書が必ず発行されるよう、時間側でも完了させる。 */
+    let finished = false;
+    const complete = () => {
+      if(finished) return;
+      finished = true;
+      clearTimeout(guard);
+      done();
+    };
+    const guard = setTimeout(complete, duration + 400);
+
+    /* 火の粉。1粒の寿命は最長でも約2.3秒しかないため、全部を着火直後に出すと
+       尺の後半で粒が尽きて灯りだけになる。半分弱を一斉に立ち上げ、
+       残りは演出前半に散らして終盤まで絶えないようにする。 */
+    const EMBER_COUNT = 200;
+    const burstCount = Math.floor(EMBER_COUNT * 0.45);
+    let embers = [];
+    for(let i=0;i<EMBER_COUNT;i++){
+      embers.push({
+        x: cx + (Math.random()-0.5)*140,
+        y: cy + (Math.random()-0.5)*30,
+        vx: (Math.random()-0.5)*1.2,
+        vy: -1 - Math.random()*3,
+        r: 1 + Math.random()*3,
+        hue: 15 + Math.random()*35,
+        life: 0,
+        maxLife: 60 + Math.random()*80,
+        delay: i < burstCount ? Math.random()*60 : Math.random()*duration*0.58
+      });
+    }
+    const start = performance.now();
+    function frame(now){
+      if(finished) return; // 時間側で完了済みなら描き続けない
+      const t = now - start;
+      bctx.clearRect(0,0,W,H);
+
+      // base glow
+      const glowRadius = Math.min(260, 40 + t/6);
+      const grad = bctx.createRadialGradient(cx, cy, 0, cx, cy, glowRadius);
+      const glowAlpha = t < duration*0.7 ? 0.55 : Math.max(0, 0.55 - (t-duration*0.7)/(duration*0.3)*0.55);
+      grad.addColorStop(0, `rgba(232,163,61,${glowAlpha})`);
+      grad.addColorStop(0.4, `rgba(184,65,15,${glowAlpha*0.6})`);
+      grad.addColorStop(1, 'rgba(184,65,15,0)');
+      bctx.fillStyle = grad;
+      bctx.fillRect(0,0,W,H);
+
+      embers.forEach(p => {
+        if(t < p.delay) return;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy -= 0.01;
+        p.life++;
+        const lr = p.life / p.maxLife;
+        const a = lr < 0.1 ? lr/0.1 : Math.max(0, 1-((lr-0.1)/0.9));
+        bctx.beginPath();
+        bctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        bctx.fillStyle = `hsla(${p.hue},90%,60%,${a})`;
+        bctx.shadowBlur = 10;
+        bctx.shadowColor = `hsla(${p.hue},90%,55%,0.9)`;
+        bctx.fill();
+      });
+
+      if(t < duration){
+        requestAnimationFrame(frame);
+      } else {
+        complete();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* reduced-motion 時は粒子を動かさず、静かな灯りだけを短く見せる */
+  function runStaticBurn(duration, done){
+    resizeBurn();
+    const W = burnCanvas.width, H = burnCanvas.height;
+    const cx = W/2, cy = H*0.62;
+    bctx.clearRect(0,0,W,H);
+    const grad = bctx.createRadialGradient(cx, cy, 0, cx, cy, 260);
+    grad.addColorStop(0, 'rgba(232,163,61,0.5)');
+    grad.addColorStop(0.4, 'rgba(184,65,15,0.3)');
+    grad.addColorStop(1, 'rgba(184,65,15,0)');
+    bctx.fillStyle = grad;
+    bctx.fillRect(0,0,W,H);
+    setTimeout(done, duration);
+  }
+
+  function fmtDate(){
+    const d = new Date();
+    return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  }
+  function randId(){
+    return '第 ' + Math.floor(1000 + Math.random()*8999) + ' 号';
+  }
+
+  /* 焚き上げの尺。儀式として見せる場面なので、短く切り上げない。
+     PAPER_BURN_MS は CSS の paper-burn / char-rise と必ず同じ値にすること。
+     通しの長さ ＝ (PAPER_BURN_MS - 180) + FLAME_MS ＝ 約5.4秒 */
+  const PAPER_BURN_MS = 2000;
+  const FLAME_MS = 3600;
+  /* reduced-motion 時は動かさないぶん短く。それでも一拍は置く */
+  const STATIC_BURN_MS = 1400;
+  let burning = false;
+
+  burnBtn.addEventListener('click', () => {
+    if(burning) return;
+    burning = true;
+
+    const name = document.getElementById('proj-name').value.trim() || '名も無きプロダクト';
+    const note = document.getElementById('proj-note').value.trim() || '言葉にできない未練';
+    const lesson = document.getElementById('proj-lesson').value.trim() || '手を止めない、ということ';
+
+    const finish = () => {
+      stage.style.display = 'none';
+      altarForm.style.display = 'none';
+      altarForm.classList.remove('is-burning');
+
+      document.getElementById('c-name').textContent = name;
+      document.getElementById('c-note').textContent = note;
+      document.getElementById('c-lesson').textContent = lesson;
+      document.getElementById('c-date').textContent = fmtDate();
+      document.getElementById('c-id').textContent = '受付番号 ' + randId();
+      document.getElementById('c-norito').textContent =
+        noritoLines[Math.floor(Math.random()*noritoLines.length)];
+
+      /* シェア文。url を分けて渡すことで、Xのタイムラインにリンクカードが出る。 */
+      const params = new URLSearchParams();
+      params.set('text', `「${name}」を没ネタ稲荷にて焚き上げました。次、作ります。`);
+      params.set('hashtags', '没ネタ稲荷');
+      if(SITE_URL) params.set('url', SITE_URL);
+      document.getElementById('share-btn').href = 'https://x.com/intent/post?' + params.toString();
+
+      certWrap.style.display = 'block';
+      certWrap.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'center'});
+      burning = false;
+    };
+
+    const openStage = () => {
+      stage.style.display = 'flex';
+      document.getElementById('burn-text-el').textContent = `「${name}」を焚き上げております…`;
+    };
+
+    if(reduceMotion){
+      altarForm.style.display = 'none';
+      openStage();
+      runStaticBurn(STATIC_BURN_MS, finish);
+    } else {
+      /* まず依代（紙）そのものが焦げて灰になり、消えきる直前に炎へ引き継ぐ */
+      altarForm.classList.add('is-burning');
+      setTimeout(() => {
+        openStage();
+        runBurnAnimation(FLAME_MS, finish);
+      }, PAPER_BURN_MS - 180);
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    document.getElementById('proj-name').value = '';
+    document.getElementById('proj-note').value = '';
+    document.getElementById('proj-lesson').value = '';
+    certWrap.style.display = 'none';
+    altarForm.classList.remove('is-burning');
+    altarForm.style.display = 'block';
+    altarForm.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'center'});
+    document.getElementById('proj-name').focus({preventScroll:true});
+  });
+})();
+</script>
+</body>
+</html>
