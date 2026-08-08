@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>OGP template</title>
+<!--
+  OGP画像(1200×630)の生成テンプレート。tools/build-ogp.js から puppeteer で開いて撮影する。
+  デザイントークンは index.html と揃えてある。鳥居SVGは index.html のヒーローから
+  そのまま複製しているため、形を変える場合は両方を同じ座標で直すこと。
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;800&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night: #0a0d13;
+    --paper: #ece4d3;
+    --paper-dim: #c9c0ac;
+    --ember: #e8a33d;
+    --vermillion: #b8410f;
+    --vermillion-bright: #d84f16;
+    --smoke: #7c828b;
+    --line: rgba(236,228,211,0.14);
+  }
+  *{ box-sizing: border-box; margin: 0; padding: 0; }
+  html,body{ width: 1200px; height: 630px; overflow: hidden; }
+  body{
+    background: var(--night);
+    font-family: 'Noto Sans JP', sans-serif;
+    position: relative;
+  }
+
+  /* 焚き火の照り返し。中央やや下から暖色が立ち上がる */
+  .glow{
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(120% 90% at 50% 118%, rgba(216,79,22,0.42) 0%, rgba(184,65,15,0.16) 34%, rgba(10,13,19,0) 62%),
+      radial-gradient(70% 60% at 20% 78%, rgba(232,163,61,0.14) 0%, rgba(10,13,19,0) 60%);
+  }
+
+  /* 内枠。神札の縁のつもりで細く */
+  .frame{
+    position: absolute; inset: 30px;
+    border: 1px solid var(--line);
+  }
+
+  #embers{ position: absolute; inset: 0; }
+
+  .stage{
+    position: absolute; inset: 0;
+    display: flex; align-items: center; gap: 66px;
+    padding: 0 96px 0 104px;
+  }
+
+  /* SVG要素に filter: drop-shadow を掛けると、Chromium では影が鳥居の形ではなく
+     SVGのボックス全体（矩形）に落ちる。背後の灯りは擬似要素の円で作る */
+  .torii-wrap{
+    position: relative; flex: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .torii-wrap::before{
+    content: ""; position: absolute; left: 50%; top: 54%;
+    transform: translate(-50%, -50%);
+    width: 360px; height: 360px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(216,79,22,0.30) 0%, rgba(216,79,22,0.11) 40%, rgba(10,13,19,0) 70%);
+  }
+  .torii{ width: 246px; height: auto; position: relative; }
+
+  .copy{ padding-top: 6px; }
+
+  .eyebrow{
+    font-size: 19px; letter-spacing: 0.34em; color: var(--ember);
+    font-weight: 500; margin-bottom: 24px;
+  }
+  .title{
+    font-family: 'Shippori Mincho', serif; font-weight: 800;
+    font-size: 94px; line-height: 1; color: var(--paper);
+    letter-spacing: 0.09em; margin-bottom: 26px;
+  }
+  .rule{ width: 122px; height: 1px; background: var(--ember); opacity: 0.85; margin-bottom: 30px; }
+
+  .lede{
+    font-family: 'Shippori Mincho', serif; font-weight: 500;
+    font-size: 35px; line-height: 1.56; color: var(--paper);
+    letter-spacing: 0.04em;
+  }
+  /* 2行目だけ残り火の金にして、サービスの動詞を立たせる */
+  .lede .accent{ color: var(--ember); font-weight: 600; }
+
+  .foot{
+    margin-top: 28px; font-size: 19px; letter-spacing: 0.06em;
+    color: var(--smoke); font-weight: 300;
+  }
+  .foot .sep{ margin: 0 10px; opacity: 0.7; }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <canvas id="embers" width="1200" height="630"></canvas>
+  <div class="frame"></div>
+
+  <div class="stage">
+    <div class="torii-wrap">
+      <!-- index.html のヒーローと同一の座標系(viewBox 0 0 200 150)。変更時は両方を合わせる -->
+      <svg class="torii" viewBox="0 0 200 150" fill="none" role="img" aria-label="朱色の鳥居">
+        <rect x="38" y="56" width="124" height="9" fill="#a63a0c"/>
+        <path d="M47.5,33 L56.5,33 L53.5,146 L42.5,146 Z" fill="#b8410f"/>
+        <path d="M143.5,33 L152.5,33 L157.5,146 L146.5,146 Z" fill="#b8410f"/>
+        <rect x="41" y="31.5" width="22" height="5" rx="1" fill="#c04510"/>
+        <rect x="137" y="31.5" width="22" height="5" rx="1" fill="#c04510"/>
+        <rect x="96" y="34" width="8" height="23" fill="#8a3208"/>
+        <path d="M22,21.6 Q100,32.4 178,21.6 L178,30 Q100,40.8 22,30 Z" fill="#c04510"/>
+        <path d="M12,12 Q100,24 188,12 L188,21 Q100,33 12,21 Z" fill="#d84f16"/>
+      </svg>
+    </div>
+
+    <div class="copy">
+      <div class="eyebrow">OTAKIAGE FOR UNSHIPPED IDEAS</div>
+      <div class="title">没ネタ稲荷</div>
+      <div class="rule"></div>
+      <div class="lede">世に出せなかったコードを、<br><span class="accent">お焚き上げして手放そう</span></div>
+      <div class="foot">供養ではなく、祓い。<span class="sep">／</span>焚上済証を発行します</div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  // 火の粉。撮り直しても同じ絵になるよう、乱数は固定シードのLCGで回す
+  const rand = (function(seed){
+    let s = seed >>> 0;
+    return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  })(20260808);
+
+  const ctx = document.getElementById('embers').getContext('2d');
+  const W = 1200, H = 630;
+
+  // 下ほど密に、上へ行くほど疎に散らす(炎から立ち上る見え方に合わせる)。
+  // 指数を1より大きくしないと分布が上下逆になり、画面上部が粒で埋まってしまう
+  for (let i = 0; i < 72; i++){
+    const x = rand() * W;
+    const bias = Math.pow(rand(), 2.1);        // 0に寄るほど画面下
+    const y = H - bias * H * 1.04;
+    const r = 0.8 + rand() * 1.9;
+    const warm = rand();
+    const color = warm > 0.55 ? '232,163,61' : (warm > 0.2 ? '216,79,22' : '184,65,15');
+    // 上に行くほど冷めて薄くなる
+    const fade = 0.42 + 0.58 * (y / H);
+    const alpha = (0.20 + rand() * 0.42) * fade;
+
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
+    g.addColorStop(0, `rgba(${color},${alpha})`);
+    g.addColorStop(0.35, `rgba(${color},${alpha * 0.4})`);
+    g.addColorStop(1, `rgba(${color},0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 芯。粒として見えるように中心だけ不透明寄りで置く
+    ctx.fillStyle = `rgba(${color},${Math.min(0.92, alpha + 0.2)})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+  }
+})();
+</script>
+</body>
+</html>

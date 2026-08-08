@@ -1,0 +1,3 @@
+# tools/build-ogp.js が使う puppeteer 一式（Chromium 同梱で重い）
+node_modules/
+package-lock.json

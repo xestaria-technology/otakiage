@@ -14,6 +14,7 @@
 | `ogp.png` | OGP画像（1200×630）。SNSシェア時のリンクカード用 |
 | `apple-touch-icon.png` | ホーム画面追加時のアイコン（180×180） |
 | `.nojekyll` | GitHub Pages の Jekyll 処理を無効化するための空ファイル |
+| `tools/` | OGP画像・アイコンの生成スクリプト（公開対象ではない） |
 | `otakiage-prototype.html` | 初期プロトタイプ（記録用。公開対象ではない） |
 | `otakiage_引き継ぎ書.md` | 経緯・MVP定義・次のアクション |
 
@@ -73,12 +74,22 @@ git push -u origin main
 
 ## OGP画像を作り直す
 
-`ogp.png` と `apple-touch-icon.png` は Python（Pillow + numpy）で生成している。生成スクリプトはリポジトリには含めていないため、作り直す場合は本体のデザイントークンに合わせて再作成する。
+`ogp.png`（1200×630）と `apple-touch-icon.png`（180×180）は `tools/` の生成スクリプトで作り直せる。
+
+```bash
+npm i puppeteer          # 初回のみ。Chromium が同梱される
+node tools/build-ogp.js  # リポジトリ直下の2枚を上書きする
+```
+
+`tools/ogp-template.html` を Chromium で開いて撮影する方式で、鳥居のSVGとデザイントークンを `index.html` から複製している。座標系が本体と揃うため、鳥居の形だけが片方でずれる事故が起きない。文言やレイアウトを変える場合はテンプレート側を編集する。
 
 - 背景: `#0a0d13` ／ 朱: `#b8410f`・`#d84f16` ／ 残り火の金: `#e8a33d`
-- 書体: Shippori Mincho（見出し）、Noto Sans JP（本文）
-- サイズ: 1200×630（OGP標準）
-- 鳥居は `index.html` のヒーローSVGと同じ座標系（viewBox `0 0 200 150`）で描いている。形を変える場合は両方を合わせること
+- 書体: Shippori Mincho（見出し）、Noto Sans JP（本文）。Google Fonts から読み込むため生成時はネットワークが要る
+- 鳥居は `index.html` のヒーローSVGと同じ座標系（viewBox `0 0 200 150`）。形を変える場合は両方を合わせること
+- 火の粉は固定シードの乱数で描いているため、撮り直しても同じ絵になる
+- **SVG要素に `filter: drop-shadow` を掛けないこと。** Chromium では影が鳥居の形ではなくSVGのボックス全体（矩形）に落ちる。背後の灯りは擬似要素の円で作ってある
+
+> 以前は Python（Pillow + numpy）で生成しており、スクリプトはリポジトリ外にあった。作り直しのたびに座標を手で合わせ直す必要があったため、上記の方式に移行した。
 
 ---
 
